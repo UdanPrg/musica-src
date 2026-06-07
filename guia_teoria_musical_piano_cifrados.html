@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#4338ca">
+<title>Aprende Piano — Guía Musical Interactiva</title>
+<style>
+:root {
+  --primary: #4338ca;
+  --primary-light: #eef2ff;
+  --primary-mid: #818cf8;
+  --success: #059669;
+  --success-light: #d1fae5;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --bg: #f0f2ff;
+  --surface: #ffffff;
+  --surface2: #f8f9ff;
+  --text: #1e1b4b;
+  --text2: #4b5563;
+  --text3: #9ca3af;
+  --border: #e5e7eb;
+  --border2: #d1d5db;
+  --shadow: 0 1px 3px rgba(67,56,202,.08), 0 4px 16px rgba(67,56,202,.06);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-xs: 6px;
+  --radius-pill: 999px;
+  --do: #e11d48; --re: #ea580c; --mi: #ca8a04;
+  --fa: #16a34a; --sol: #2563eb; --la: #7c3aed; --si: #db2777;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+
+/* HEADER */
+.app-header{background:linear-gradient(135deg,#1e1b4b 0%,#312e81 55%,#4338ca 100%);color:#fff;padding:2rem 1rem 1.75rem;text-align:center}
+.header-icon{font-size:2.75rem;display:block;margin-bottom:.5rem;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+.app-header h1{font-size:clamp(1.5rem,5vw,2.25rem);font-weight:800;letter-spacing:-.03em;margin-bottom:.35rem}
+.app-header p{font-size:.9rem;opacity:.75;max-width:380px;margin:0 auto}
+
+/* NAV */
+.nav-wrap{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--border);box-shadow:0 2px 10px rgba(67,56,202,.1)}
+.nav{display:flex;overflow-x:auto;gap:4px;padding:.5rem .75rem;scrollbar-width:none;-ms-overflow-style:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{flex-shrink:0;padding:7px 16px;font-size:13px;font-weight:600;border-radius:var(--radius-pill);border:1.5px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s;white-space:nowrap;font-family:inherit}
+.nav-btn:hover{background:var(--primary-light);color:var(--primary);border-color:var(--primary-mid)}
+.nav-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 2px 8px rgba(67,56,202,.35)}
+
+/* MODULES */
+.module{display:none}.module.active{display:block}
+.container{max-width:680px;margin:0 auto;padding:1.25rem 1rem 4rem}
+
+/* CARDS */
+.card{background:var(--surface);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem;box-shadow:var(--shadow);border:1px solid rgba(67,56,202,.07)}
+.card-title{font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
+.card-icon{width:30px;height:30px;border-radius:9px;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.card-desc{font-size:.875rem;color:var(--text2);margin-bottom:.875rem;line-height:1.65}
+
+/* NOTE GRID */
+.note-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:.75rem 0}
+.note-card{border-radius:var(--radius-sm);padding:10px 4px;text-align:center;cursor:pointer;transition:transform .12s,box-shadow .12s;border:2px solid var(--border);user-select:none;background:var(--surface2)}
+.note-card:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.note-card:active{transform:scale(.93)}
+.note-card.lit{border-color:currentColor;box-shadow:0 0 0 3px rgba(67,56,202,.15)}
+.note-big{font-size:1.2rem;font-weight:800}
+.note-label{font-size:9px;color:var(--text3);margin-top:2px;font-weight:500}
+
+/* CHROMATIC ROW */
+.chrom-row{display:flex;flex-wrap:wrap;gap:5px;margin:.75rem 0}
+.chrom-badge{padding:5px 10px;border-radius:var(--radius-xs);font-size:12px;font-weight:700;cursor:pointer;transition:transform .1s}
+.chrom-badge:active{transform:scale(.9)}
+.chrom-nat{background:var(--surface2);color:var(--text);border:1.5px solid var(--border)}
+.chrom-alt{background:#1e1b4b;color:#c7d2fe;border:none}
+
+/* PIANO */
+.keyboard-scroll{overflow-x:auto;padding-bottom:12px;margin:.75rem 0;border-radius:var(--radius-sm)}
+.keyboard-scroll::-webkit-scrollbar{height:4px}
+.keyboard-scroll::-webkit-scrollbar-track{background:var(--border);border-radius:2px}
+.keyboard-scroll::-webkit-scrollbar-thumb{background:var(--primary-mid);border-radius:2px}
+.keyboard{display:flex;position:relative;height:130px;width:560px;background:#1a1a2e;border-radius:0 0 10px 10px;padding:2px 2px 0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.white-key{width:36px;height:126px;border-radius:0 0 8px 8px;background:linear-gradient(180deg,#fffef5 0%,#f0f0e8 100%);border:1px solid #c8c0a8;border-top:none;position:relative;cursor:pointer;flex-shrink:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;transition:background .08s;user-select:none}
+.white-key:hover{background:linear-gradient(180deg,#e8eeff 0%,#d0d8f8 100%)}
+.white-key.playing{background:linear-gradient(180deg,#c7d2fe 0%,#a5b4fc 100%)!important}
+.key-lbl{font-size:9px;font-weight:600;color:#aaa;pointer-events:none}
+.key-name{font-size:10px;font-weight:700;color:var(--primary);pointer-events:none;display:none}
+.show-names .key-name{display:block}.show-names .key-lbl{display:none}
+.black-key{width:22px;height:80px;background:linear-gradient(180deg,#2a2a3e 0%,#0d0d1a 100%);border-radius:0 0 6px 6px;position:absolute;z-index:2;cursor:pointer;transition:background .08s;user-select:none;box-shadow:2px 4px 8px rgba(0,0,0,.5)}
+.black-key:hover{background:linear-gradient(180deg,#4a4a6e 0%,#2d2d4a 100%)}
+.black-key.playing{background:linear-gradient(180deg,#7c3aed 0%,#5b21b6 100%)!important}
+
+/* HINT PILL */
+.hint-pill{display:flex;align-items:center;gap:8px;font-size:.8125rem;color:var(--text2);padding:.6rem .875rem;border-radius:var(--radius-sm);margin:.4rem 0}
+.hint-pill .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* TOGGLE BTN */
+.toggle-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;font-size:13px;font-weight:600;border-radius:var(--radius-pill);border:1.5px solid var(--primary);background:transparent;color:var(--primary);cursor:pointer;transition:all .15s;font-family:inherit;margin-bottom:.75rem}
+.toggle-btn:hover{background:var(--primary);color:#fff}
+
+/* INTERVALS */
+.interval-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:.75rem 0}
+.iv-cell{border-radius:var(--radius-sm);padding:10px 6px;text-align:center;cursor:pointer;transition:transform .1s,box-shadow .1s;border:2px solid var(--border);background:var(--surface2);user-select:none}
+.iv-cell:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.iv-cell.sel{border-color:var(--primary);background:var(--primary-light)}
+.iv-cell.iv-root{background:#eef2ff}.iv-cell.iv-third{background:#d1fae5}.iv-cell.iv-fifth{background:#fef3c7}
+.iv-num{font-size:1.1rem;font-weight:800;color:var(--text)}.iv-name{font-size:10px;color:var(--text2);margin-top:2px}.iv-st{font-size:10px;color:var(--text3)}
+.iv-desc-box{background:var(--primary-light);border-radius:var(--radius-sm);padding:.75rem 1rem;font-size:.875rem;color:var(--primary);min-height:52px;border-left:3px solid var(--primary);line-height:1.5}
+
+/* INFO GRID */
+.info-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:.75rem 0}
+.info-card{border-radius:var(--radius-sm);padding:1rem;border:1.5px solid var(--border)}
+.info-card-title{font-size:.9rem;font-weight:700;margin-bottom:4px}
+.info-card-desc{font-size:.8rem;color:var(--text2)}.info-card-ex{font-size:.75rem;color:var(--text3);margin-top:5px}
+
+/* PLAY BTN */
+.play-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 13px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-pill);font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit;margin-top:6px}
+.play-btn:hover{background:#3730a3;transform:scale(1.05)}.play-btn:active{transform:scale(.95)}
+
+/* CHORD BUILDER */
+.root-sel{display:flex;flex-wrap:wrap;gap:6px;margin:.75rem 0}
+.root-btn{width:40px;height:40px;border-radius:50%;border:2px solid var(--border2);background:var(--surface2);font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit;color:var(--text);display:flex;align-items:center;justify-content:center}
+.root-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+.root-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 2px 8px rgba(67,56,202,.35)}
+.chord-type-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:.75rem 0}
+.ct-btn{padding:10px;border:2px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);cursor:pointer;text-align:center;transition:all .15s;font-family:inherit}
+.ct-btn:hover{border-color:var(--primary-mid);background:var(--primary-light)}
+.ct-btn.active{border-color:var(--primary);background:var(--primary-light)}
+.ct-sym{font-size:1rem;font-weight:800;color:var(--text)}.ct-name{font-size:.75rem;color:var(--text2);margin-top:2px}
+.chord-display{background:linear-gradient(135deg,#eef2ff 0%,#f0f4ff 100%);border-radius:var(--radius);padding:1.25rem;margin:.75rem 0;border:1.5px solid rgba(67,56,202,.18)}
+.chord-display-name{font-size:1.75rem;font-weight:800;color:var(--primary);margin-bottom:4px}
+.chord-display-formula{font-size:.8rem;color:var(--text2);margin-bottom:.75rem}
+.chord-pills{display:flex;gap:6px;flex-wrap:wrap;margin:.5rem 0}
+.cpill{padding:5px 12px;border-radius:var(--radius-pill);font-size:12px;font-weight:700;border:1.5px solid transparent}
+.cp-root{background:#dbeafe;border-color:#3b82f6;color:#1d4ed8}
+.cp-third{background:#d1fae5;border-color:#059669;color:#065f46}
+.cp-fifth{background:#fef3c7;border-color:#d97706;color:#92400e}
+.cp-seventh{background:#fce7f3;border-color:#db2777;color:#831843}
+.chord-display-desc{font-size:.8rem;color:var(--text2);margin-top:.5rem}
+.play-chord-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 22px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-pill);font-size:.875rem;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit;margin-top:.875rem;box-shadow:0 2px 8px rgba(67,56,202,.3)}
+.play-chord-btn:hover{background:#3730a3;transform:scale(1.03)}.play-chord-btn:active{transform:scale(.97)}
+.chord-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:.75rem 0}
+.ci-card{border-radius:var(--radius-sm);padding:10px 12px;border:1.5px solid var(--border)}
+.ci-title{font-size:.875rem;font-weight:700;margin-bottom:4px}.ci-desc{font-size:.75rem;color:var(--text2)}
+
+/* FORMULA ROW */
+.formula-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:.75rem 0}
+.fs{padding:5px 12px;border-radius:var(--radius-xs);font-size:12px;font-weight:700;border:1.5px solid transparent}
+.fs-root{background:#dbeafe;color:#1d4ed8;border-color:#3b82f6}
+.fs-third{background:#d1fae5;color:#065f46;border-color:#059669}
+.fs-fifth{background:#fef3c7;color:#92400e;border-color:#d97706}
+.fs-sep{color:var(--text3);font-size:1.2rem;font-weight:800}
+
+/* CIRCLE */
+.circle-wrap{display:flex;flex-direction:column;align-items:center;gap:.875rem}
+.circle-svg-wrap{width:100%;max-width:340px}
+.circle-info{font-size:.875rem;color:var(--text2);text-align:center;min-height:44px;padding:.6rem 1rem;background:var(--primary-light);border-radius:var(--radius-sm);width:100%;max-width:340px;display:flex;align-items:center;justify-content:center;line-height:1.4;transition:opacity .2s}
+
+/* TONALITY CARDS */
+.ton-card{border-radius:var(--radius-sm);padding:1rem;border:1.5px solid var(--border);margin:.5rem 0;transition:all .15s}
+.ton-header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.ton-badge{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+.ton-name{font-weight:700;color:var(--text)}.ton-alt{font-size:12px;color:var(--text3)}
+.ton-notes{font-size:.8rem;color:var(--text2);margin-bottom:6px}
+.ton-chords{display:flex;flex-wrap:wrap;gap:4px}
+
+/* PATTERN CARD */
+.pattern-card{background:var(--surface2);border-radius:var(--radius-sm);padding:1rem;border:1.5px solid var(--border);margin:.75rem 0}
+.pattern-title{font-size:.875rem;font-weight:700;margin-bottom:5px}
+
+/* COMPLETION */
+.comp-row{display:flex;align-items:center;gap:10px;margin:5px 0;padding:10px 12px;border-radius:var(--radius-sm);border:1.5px solid var(--border);transition:all .15s}
+.comp-row.revealed{background:var(--primary-light);border-color:var(--primary-mid)}
+.comp-circle{width:38px;height:38px;border-radius:50%;flex-shrink:0;background:var(--surface2);border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:var(--text2)}
+.comp-circle.r{background:var(--primary);border-color:var(--primary);color:#fff}
+.comp-info{flex:1;min-width:0}.comp-main{font-size:.8125rem;color:var(--text)}
+.comp-hint{font-size:.75rem;color:var(--text3);margin-top:3px;font-style:italic}
+.comp-chords{font-size:.75rem;color:var(--text2);margin-top:3px}
+.reveal-btn{padding:5px 12px;font-size:12px;border:1.5px solid var(--border2);border-radius:var(--radius-pill);background:transparent;color:var(--text2);cursor:pointer;font-family:inherit;transition:all .15s;white-space:nowrap;flex-shrink:0}
+.reveal-btn:hover{border-color:var(--primary);color:var(--primary)}
+
+/* QUIZ */
+.score-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.score-text{font-size:.8125rem;color:var(--text2);font-weight:500}
+.prog-bar{height:7px;background:var(--border);border-radius:4px;overflow:hidden;margin-bottom:1rem}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--primary),#7c3aed);transition:width .4s ease;border-radius:4px}
+.quiz-card{background:var(--surface);border-radius:var(--radius);padding:1.25rem;border:1.5px solid var(--border);margin:.75rem 0;box-shadow:var(--shadow)}
+.quiz-q{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:1rem;line-height:1.5}
+.opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt-btn{padding:12px 8px;border:2px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);cursor:pointer;font-size:.875rem;font-weight:600;transition:all .15s;font-family:inherit;color:var(--text);line-height:1.3}
+.opt-btn:hover:not(:disabled){border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
+.opt-btn.correct{background:var(--success-light);border-color:var(--success);color:#065f46}
+.opt-btn.wrong{background:var(--danger-light);border-color:var(--danger);color:#7f1d1d}
+.fb-box{margin-top:.75rem;padding:.75rem 1rem;border-radius:var(--radius-sm);font-size:.8125rem;display:none;line-height:1.5}
+.fb-box.show{display:block}.fb-box.ok{background:var(--success-light);color:#065f46;border-left:3px solid var(--success)}
+.fb-box.bad{background:var(--danger-light);color:#7f1d1d;border-left:3px solid var(--danger)}
+.next-btn{display:inline-flex;align-items:center;gap:6px;padding:10px 24px;margin-top:.75rem;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-pill);font-size:.875rem;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit;box-shadow:0 2px 8px rgba(67,56,202,.3)}
+.next-btn:hover{background:#3730a3}
+
+/* TAGS */
+.tag{display:inline-block;padding:2px 8px;border-radius:var(--radius-pill);font-size:11px;font-weight:700}
+.tb{background:#dbeafe;color:#1d4ed8}.tg{background:#d1fae5;color:#065f46}
+.ta{background:#fef3c7;color:#92400e}.tr{background:#fee2e2;color:#991b1b}
+
+/* MNEMONIC */
+.mnem{display:flex;align-items:flex-start;gap:8px;margin:.5rem 0}
+.mnem-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:6px}
+.mnem-text{font-size:.875rem;color:var(--text2)}
+
+/* RESPONSIVE */
+@media(max-width:520px){
+  .note-grid{grid-template-columns:repeat(4,1fr)}
+  .interval-grid{grid-template-columns:repeat(2,1fr)}
+  .info-grid-2,.chord-info-grid{grid-template-columns:1fr}
+  .opts-grid{grid-template-columns:1fr}
+  .chord-type-grid{grid-template-columns:repeat(2,1fr)}
+  .card{padding:1rem}
+  .app-header{padding:1.5rem 1rem 1.25rem}
+}
+@media(min-width:600px){
+  .chord-type-grid{grid-template-columns:repeat(4,1fr)}
+  .interval-grid{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <span class="header-icon">🎹</span>
+  <h1>Aprende Piano</h1>
+  <p>Guía interactiva de teoría musical para principiantes · Toca para escuchar</p>
+</header>
+
+<div class="nav-wrap">
+  <nav class="nav" id="mainNav">
+    <button class="nav-btn active" onclick="showModule('notas',this)">🎵 Notas</button>
+    <button class="nav-btn" onclick="showModule('teclado',this)">🎹 Teclado</button>
+    <button class="nav-btn" onclick="showModule('intervalos',this)">📏 Intervalos</button>
+    <button class="nav-btn" onclick="showModule('acordes',this)">🎸 Acordes</button>
+    <button class="nav-btn" onclick="showModule('circulos',this)">⭕ Círculo</button>
+    <button class="nav-btn" onclick="showModule('ejercicio',this)">🏋️ Ejercicios</button>
+  </nav>
+</div>
+
+<!-- ── MÓDULO 1: NOTAS ── -->
+<div class="module active" id="mod-notas">
+<div class="container">
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🎵</span>Las 7 notas musicales</div>
+    <p class="card-desc">La música occidental usa 7 notas base que se repiten cíclicamente. <strong>Toca cada una</strong> para escuchar su sonido.</p>
+    <div class="note-grid" id="noteGrid"></div>
+    <p class="card-desc" style="margin-bottom:0">Entre algunas notas hay notas intermedias llamadas <strong>sostenidos (♯)</strong> o <strong>bemoles (♭)</strong> — son la misma nota con distinto nombre.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">♯</span>Las 5 notas alteradas</div>
+    <p class="card-desc">Cada una tiene doble nombre. Son las teclas <strong>negras</strong> del piano.</p>
+    <div class="note-grid" id="altGrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🎼</span>La escala cromática — 12 notas</div>
+    <p class="card-desc">Las 12 notas de la música (7 naturales + 5 alteradas). Toca cada badge para escucharla.</p>
+    <div class="chrom-row" id="chromRow"></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ── MÓDULO 2: TECLADO ── -->
+<div class="module" id="mod-teclado">
+<div class="container">
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🎹</span>El teclado del piano</div>
+    <p class="card-desc">Toca las teclas para escucharlas. Las teclas <strong>blancas</strong> son las 7 notas naturales; las <strong>negras</strong> son los sostenidos/bemoles.</p>
+    <button class="toggle-btn" id="toggleNotes" onclick="toggleNoteNames()">👁 Mostrar nombres de notas</button>
+    <div class="keyboard-scroll">
+      <div class="keyboard" id="pianoKeyboard"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🧭</span>Cómo orientarte</div>
+    <div class="hint-pill" style="background:#dbeafe"><div class="dot" style="background:#3b82f6"></div><span>El grupo de <strong>2 teclas negras</strong> siempre tiene <strong>Do</strong> a su izquierda — tu punto de referencia clave.</span></div>
+    <div class="hint-pill" style="background:#fef3c7"><div class="dot" style="background:#d97706"></div><span>El grupo de <strong>3 teclas negras</strong> tiene <strong>Fa</strong> a su izquierda.</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🧠</span>Para memorizar</div>
+    <div class="mnem"><div class="mnem-dot" style="background:var(--primary)"></div><span class="mnem-text"><strong>Do Re Mi Fa Sol La Si Do</strong> — la escala de Do. Siempre empieza en la tecla blanca justo antes del grupo de 2 negras.</span></div>
+    <div class="mnem"><div class="mnem-dot" style="background:var(--success)"></div><span class="mnem-text">El patrón se repite cada 8 notas (una <em>octava</em>). Todo el teclado son repeticiones del mismo patrón.</span></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ── MÓDULO 3: INTERVALOS ── -->
+<div class="module" id="mod-intervalos">
+<div class="container">
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">📏</span>¿Qué es un intervalo?</div>
+    <p class="card-desc">Un intervalo es la <strong>distancia entre dos notas</strong>. Se mide en semitonos: cada tecla del piano (blanca o negra) = 1 semitono. Toca cada intervalo para escucharlo.</p>
+    <div class="interval-grid" id="intervalGrid"></div>
+    <div class="iv-desc-box" id="intervalDesc">Toca un intervalo para escucharlo y ver su descripción.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">⚖️</span>Los 2 intervalos clave para acordes</div>
+    <div class="info-grid-2">
+      <div class="info-card" style="border-color:#22c55e">
+        <div class="info-card-title" style="color:#15803d">Tercera mayor</div>
+        <div class="info-card-desc">4 semitonos<br>Sonido alegre, brillante</div>
+        <div class="info-card-ex">Ej: Do → Mi</div>
+        <button class="play-btn" onclick="playInterval(261.63,329.63)">▶ Escuchar</button>
+      </div>
+      <div class="info-card" style="border-color:#f97316">
+        <div class="info-card-title" style="color:#c2410c">Tercera menor</div>
+        <div class="info-card-desc">3 semitonos<br>Sonido melancólico, oscuro</div>
+        <div class="info-card-ex">Ej: La → Do</div>
+        <button class="play-btn" onclick="playInterval(440,523.25)">▶ Escuchar</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ── MÓDULO 4: ACORDES ── -->
+<div class="module" id="mod-acordes">
+<div class="container">
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🎸</span>¿Qué es un acorde?</div>
+    <p class="card-desc">Un acorde es tocar <strong>3 o más notas al mismo tiempo</strong>. Los acordes básicos se construyen apilando intervalos de tercera sobre una nota raíz.</p>
+    <div class="formula-row">
+      <span class="fs fs-root">Tónica (raíz)</span>
+      <span class="fs-sep">+</span>
+      <span class="fs fs-third">Tercera</span>
+      <span class="fs-sep">+</span>
+      <span class="fs fs-fifth">Quinta</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🔧</span>Constructor de acordes</div>
+    <p class="card-desc">Elige nota raíz y tipo de acorde para ver sus notas y escucharlo.</p>
+    <div class="root-sel" id="rootSelector"></div>
+    <div class="chord-type-grid" id="chordTypeGrid"></div>
+    <div class="chord-display">
+      <div class="chord-display-name" id="chordName">Do Mayor</div>
+      <div class="chord-display-formula" id="chordFormula">Fórmula: Raíz + 3ª mayor (4 st) + 5ª justa (7 st)</div>
+      <div class="chord-pills" id="chordNotes"></div>
+      <div class="chord-display-desc" id="chordDesc"></div>
+      <button class="play-chord-btn" onclick="playCurrentChord()">▶ Escuchar acorde</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">📚</span>Los 4 tipos principales</div>
+    <div class="chord-info-grid">
+      <div class="ci-card" style="border-color:#3b82f6"><div class="ci-title">Mayor <span class="tag tb">M</span></div><div class="ci-desc">3ª mayor + 3ª menor · Alegre, brillante</div></div>
+      <div class="ci-card" style="border-color:#22c55e"><div class="ci-title">Menor <span class="tag tg">m</span></div><div class="ci-desc">3ª menor + 3ª mayor · Triste, melancólico</div></div>
+      <div class="ci-card" style="border-color:#d97706"><div class="ci-title">Séptima dom. <span class="tag ta">7</span></div><div class="ci-desc">Mayor + 7ª menor · Tensión, quiere resolver</div></div>
+      <div class="ci-card" style="border-color:#7c3aed"><div class="ci-title">Menor 7ª <span class="tag tg">m7</span></div><div class="ci-desc">Menor + 7ª menor · Suave, jazzístico</div></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ── MÓDULO 5: CÍRCULO ── -->
+<div class="module" id="mod-circulos">
+<div class="container">
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">⭕</span>El círculo de quintas</div>
+    <p class="card-desc">Organiza las 12 tonalidades por su relación musical. Cada paso en sentido horario sube una quinta (7 semitonos). Toca cada tonalidad para conocerla.</p>
+    <div class="circle-wrap">
+      <div class="circle-svg-wrap">
+        <svg id="circSvg" viewBox="0 0 360 360" width="100%"></svg>
+      </div>
+      <div class="circle-info" id="circInfo">Toca una tonalidad para ver su información.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🗺️</span>Las 3 primeras tonalidades</div>
+    <div id="tonalityCards"></div>
+    <div class="pattern-card">
+      <div class="pattern-title">Patrón en cualquier tonalidad mayor</div>
+      <p style="font-size:.8rem;color:var(--text2)">Siempre el mismo orden: <span class="tag tb">M</span> <span class="tag tg">m</span> <span class="tag tg">m</span> <span class="tag tb">M</span> <span class="tag tb">M</span> <span class="tag tg">m</span> <span class="tag tr">dim</span> — Grados I, IV, V son mayores; II, III, VI menores; VII disminuido.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">✏️</span>Completa el círculo</div>
+    <p class="card-desc">Ya conoces Do, Sol y Re. Regla: <strong>sube 7 semitonos</strong> para encontrar la siguiente tonalidad y añade un sostenido.</p>
+    <div id="completionExercise"></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ── MÓDULO 6: EJERCICIOS ── -->
+<div class="module" id="mod-ejercicio">
+<div class="container">
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🏋️</span>Práctica interactiva</div>
+    <p class="card-desc">Pon a prueba lo aprendido. Cada respuesta correcta avanza al siguiente nivel.</p>
+    <div class="score-row">
+      <span class="score-text" id="quizScore">Puntuación: 0 / 0</span>
+      <span class="score-text" id="quizPct">0%</span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="quizProgress" style="width:0%"></div></div>
+    <div class="quiz-card">
+      <div class="quiz-q" id="quizQuestion">Cargando...</div>
+      <div class="opts-grid" id="quizOptions"></div>
+      <div class="fb-box" id="quizFeedback"></div>
+    </div>
+    <button class="next-btn" onclick="nextQuestion()" id="nextBtn" style="display:none">Siguiente →</button>
+  </div>
+
+</div>
+</div>
+
+<script>
+// ── AUDIO ENGINE — Web Audio API (cero descargas) ──────────────
+let _actx = null;
+function getCtx() {
+  if (!_actx) _actx = new (window.AudioContext || window.webkitAudioContext)();
+  if (_actx.state === 'suspended') _actx.resume();
+  return _actx;
+}
+
+function playFreq(freq, t0, dur, vol) {
+  const ctx = getCtx();
+  dur = dur || 0.7; vol = vol || 0.26;
+  t0 = t0 || ctx.currentTime;
+
+  // Main triangle wave (piano body)
+  const o1 = ctx.createOscillator(), g1 = ctx.createGain();
+  o1.type = 'triangle'; o1.frequency.value = freq;
+  o1.connect(g1); g1.connect(ctx.destination);
+
+  // Overtone (adds brightness)
+  const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+  o2.type = 'sine'; o2.frequency.value = freq * 2;
+  o2.connect(g2); g2.connect(ctx.destination);
+
+  g1.gain.setValueAtTime(0, t0);
+  g1.gain.linearRampToValueAtTime(vol, t0 + 0.008);
+  g1.gain.exponentialRampToValueAtTime(vol * 0.45, t0 + 0.1);
+  g1.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+
+  g2.gain.setValueAtTime(0, t0);
+  g2.gain.linearRampToValueAtTime(vol * 0.28, t0 + 0.008);
+  g2.gain.exponentialRampToValueAtTime(0.001, t0 + dur * 0.45);
+
+  o1.start(t0); o1.stop(t0 + dur + 0.05);
+  o2.start(t0); o2.stop(t0 + dur * 0.5);
+}
+
+// C4 chromatic frequencies
+const CF = [261.63,277.18,293.66,311.13,329.63,349.23,369.99,392.00,415.30,440.00,466.16,493.88,523.25];
+
+function playNote(f) { playFreq(f); }
+function playChord(freqs) {
+  const t = getCtx().currentTime;
+  freqs.forEach((f, i) => playFreq(f, t + i * 0.05, 1.3, 0.2));
+}
+function playInterval(f1, f2) {
+  const t = getCtx().currentTime;
+  playFreq(f1, t, 0.8, 0.24);
+  playFreq(f2, t + 0.35, 0.8, 0.24);
+}
+
+// ── DATA ──────────────────────────────────────────────────────
+const NOTE_NAMES = ['Do','Re','Mi','Fa','Sol','La','Si'];
+const NOTE_SEMI  = [0, 2, 4, 5, 7, 9, 11];
+const NOTE_COLORS = ['var(--do)','var(--re)','var(--mi)','var(--fa)','var(--sol)','var(--la)','var(--si)'];
+const CHROM_NAMES = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+
+// ── MODULE 1: NOTAS ──────────────────────────────────────────
+(function() {
+  const grid = document.getElementById('noteGrid');
+  NOTE_NAMES.forEach((n, i) => {
+    const d = document.createElement('div');
+    d.className = 'note-card';
+    d.innerHTML = `<div class="note-big" style="color:${NOTE_COLORS[i]}">${n}</div><div class="note-label">nota ${i+1}</div>`;
+    d.onclick = () => {
+      document.querySelectorAll('#noteGrid .note-card').forEach(c => c.classList.remove('lit'));
+      d.classList.add('lit');
+      playNote(CF[NOTE_SEMI[i]]);
+    };
+    grid.appendChild(d);
+  });
+
+  const alts = [{n:'Do♯/Re♭',si:1},{n:'Re♯/Mi♭',si:3},{n:null},{n:'Fa♯/Sol♭',si:6},{n:'Sol♯/La♭',si:8},{n:'La♯/Si♭',si:10},{n:null}];
+  const ag = document.getElementById('altGrid');
+  alts.forEach(a => {
+    const d = document.createElement('div');
+    d.className = 'note-card';
+    if (!a.n) {
+      d.innerHTML = `<div class="note-big" style="color:var(--text3);font-size:1.4rem">·</div><div class="note-label">sin alt.</div>`;
+    } else {
+      d.style.background = '#1e1b4b0c';
+      d.innerHTML = `<div class="note-big" style="font-size:.8rem;color:var(--primary)">${a.n}</div><div class="note-label">alterada</div>`;
+      d.onclick = () => { playNote(CF[a.si]); d.classList.add('lit'); setTimeout(() => d.classList.remove('lit'), 350); };
+    }
+    ag.appendChild(d);
+  });
+
+  const cr = document.getElementById('chromRow');
+  CHROM_NAMES.forEach((n, i) => {
+    const s = document.createElement('span');
+    s.className = 'chrom-badge ' + (n.includes('♯') ? 'chrom-alt' : 'chrom-nat');
+    s.textContent = n; s.title = 'Toca ' + n;
+    s.onclick = () => playNote(CF[i]);
+    cr.appendChild(s);
+  });
+})();
+
+// ── MODULE 2: PIANO ──────────────────────────────────────────
+(function() {
+  const kb = document.getElementById('pianoKeyboard');
+  const whites = ['Do','Re','Mi','Fa','Sol','La','Si','Do','Re','Mi','Fa','Sol','La','Si'];
+  const whiteSemi = [0,2,4,5,7,9,11,12,14,16,17,19,21,23];
+  const blacks = [
+    {pos:0,n:'Do♯/Re♭',si:1},{pos:1,n:'Re♯/Mi♭',si:3},
+    {pos:3,n:'Fa♯/Sol♭',si:6},{pos:4,n:'Sol♯/La♭',si:8},{pos:5,n:'La♯/Si♭',si:10},
+    {pos:7,n:'Do♯/Re♭',si:13},{pos:8,n:'Re♯/Mi♭',si:15},
+    {pos:10,n:'Fa♯/Sol♭',si:18},{pos:11,n:'Sol♯/La♭',si:20},{pos:12,n:'La♯/Si♭',si:22}
+  ];
+
+  whites.forEach((n, i) => {
+    const k = document.createElement('div');
+    k.className = 'white-key';
+    k.innerHTML = `<span class="key-lbl">${i+1}</span><span class="key-name">${n}</span>`;
+    const semi = whiteSemi[i] % 12;
+    const octave = whiteSemi[i] >= 12 ? 2 : 1;
+    k.onclick = () => {
+      k.classList.add('playing');
+      playNote(CF[semi] * octave);
+      setTimeout(() => k.classList.remove('playing'), 280);
+    };
+    kb.appendChild(k);
+  });
+
+  blacks.forEach(b => {
+    const bk = document.createElement('div');
+    bk.className = 'black-key';
+    bk.style.left = (b.pos * 36 + 24) + 'px';
+    bk.title = b.n;
+    const semi = b.si % 12;
+    const octave = b.si >= 12 ? 2 : 1;
+    bk.onclick = () => {
+      bk.classList.add('playing');
+      playNote(CF[semi] * octave);
+      setTimeout(() => bk.classList.remove('playing'), 280);
+    };
+    kb.appendChild(bk);
+  });
+})();
+
+let notesShown = false;
+function toggleNoteNames() {
+  notesShown = !notesShown;
+  document.getElementById('pianoKeyboard').classList.toggle('show-names', notesShown);
+  document.getElementById('toggleNotes').innerHTML = notesShown
+    ? '🙈 Ocultar nombres'
+    : '👁 Mostrar nombres de notas';
+}
+
+// ── MODULE 3: INTERVALOS ─────────────────────────────────────
+const IV_DATA = [
+  {n:1, name:'Unísono',   st:0,  desc:'La misma nota. Sin distancia.',                            f:[261.63,261.63]},
+  {n:2, name:'2ª menor',  st:1,  desc:'1 semitono — el paso más pequeño. Sonido muy tenso.',     f:[261.63,277.18]},
+  {n:3, name:'2ª mayor',  st:2,  desc:'2 semitonos — paso de nota a nota en la escala (Do→Re).', f:[261.63,293.66]},
+  {n:4, name:'3ª menor',  st:3, cls:'iv-third', desc:'3 semitonos — la tercera del acorde menor. Sonido oscuro (La→Do).',  f:[261.63,311.13]},
+  {n:5, name:'3ª mayor',  st:4, cls:'iv-third', desc:'4 semitonos — la tercera del acorde mayor. Sonido alegre (Do→Mi).', f:[261.63,329.63]},
+  {n:6, name:'4ª justa',  st:5,  desc:'5 semitonos — sonido estable y abierto (Do→Fa).',        f:[261.63,349.23]},
+  {n:7, name:'5ª justa',  st:7, cls:'iv-fifth', desc:'7 semitonos — la quinta de todo acorde básico. Muy estable (Do→Sol).', f:[261.63,392.00]},
+  {n:8, name:'Octava',    st:12, cls:'iv-root', desc:'12 semitonos — la misma nota, más aguda. El ciclo se reinicia (Do→Do).', f:[261.63,523.25]},
+];
+
+(function() {
+  const grid = document.getElementById('intervalGrid');
+  const desc = document.getElementById('intervalDesc');
+  IV_DATA.forEach(iv => {
+    const c = document.createElement('div');
+    c.className = 'iv-cell ' + (iv.cls || '');
+    c.innerHTML = `<div class="iv-num">${iv.n}</div><div class="iv-name">${iv.name}</div><div class="iv-st">${iv.st} st</div>`;
+    c.onclick = () => {
+      document.querySelectorAll('.iv-cell').forEach(x => x.classList.remove('sel'));
+      c.classList.add('sel');
+      desc.textContent = `${iv.name} (${iv.st} semitonos): ${iv.desc}`;
+      playInterval(iv.f[0], iv.f[1]);
+    };
+    grid.appendChild(c);
+  });
+})();
+
+// ── MODULE 4: ACORDES ────────────────────────────────────────
+const CHORD_TYPES = [
+  {sym:'M',  label:'Mayor',        formula:'Raíz + 3ª mayor (4st) + 5ª justa (7st)',   ivs:[0,4,7],    pCls:['cp-root','cp-third','cp-fifth'],              pLbl:['Raíz','3ª mayor','5ª justa'],       desc:'Sonido alegre y brillante. El más común en pop, rock y clásica.'},
+  {sym:'m',  label:'Menor',        formula:'Raíz + 3ª menor (3st) + 5ª justa (7st)',   ivs:[0,3,7],    pCls:['cp-root','cp-third','cp-fifth'],              pLbl:['Raíz','3ª menor','5ª justa'],       desc:'Sonido melancólico y oscuro. Muy usado en baladas y música dramática.'},
+  {sym:'7',  label:'Séptima dom.', formula:'Mayor + 7ª menor (10st desde raíz)',        ivs:[0,4,7,10], pCls:['cp-root','cp-third','cp-fifth','cp-seventh'], pLbl:['Raíz','3ª mayor','5ª justa','7ª menor'], desc:'Acorde de tensión. Quiere resolver hacia el acorde una quinta abajo.'},
+  {sym:'m7', label:'Menor 7ª',     formula:'Menor + 7ª menor (10st desde raíz)',        ivs:[0,3,7,10], pCls:['cp-root','cp-third','cp-fifth','cp-seventh'], pLbl:['Raíz','3ª menor','5ª justa','7ª menor'], desc:'Suave y sofisticado. Muy usado en jazz, R&B y bossa nova.'},
+];
+let curRoot = 0, curCT = 0, curChordFreqs = [];
+
+(function() {
+  const rs = document.getElementById('rootSelector');
+  NOTE_NAMES.forEach((n, i) => {
+    const b = document.createElement('button');
+    b.className = 'root-btn' + (i === 0 ? ' active' : '');
+    b.textContent = n;
+    b.onclick = () => { curRoot = i; document.querySelectorAll('.root-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); updateChord(); };
+    rs.appendChild(b);
+  });
+
+  const ctg = document.getElementById('chordTypeGrid');
+  CHORD_TYPES.forEach((ct, i) => {
+    const b = document.createElement('button');
+    b.className = 'ct-btn' + (i === 0 ? ' active' : '');
+    b.innerHTML = `<div class="ct-sym">${ct.sym}</div><div class="ct-name">${ct.label}</div>`;
+    b.onclick = () => { curCT = i; document.querySelectorAll('.ct-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); updateChord(); };
+    ctg.appendChild(b);
+  });
+})();
+
+function updateChord() {
+  const ct = CHORD_TYPES[curCT];
+  document.getElementById('chordName').textContent = NOTE_NAMES[curRoot] + ' ' + ct.label;
+  document.getElementById('chordFormula').textContent = 'Fórmula: ' + ct.formula;
+  document.getElementById('chordDesc').textContent = ct.desc;
+  const row = document.getElementById('chordNotes');
+  row.innerHTML = '';
+  curChordFreqs = [];
+  ct.ivs.forEach((iv, idx) => {
+    const ni = (NOTE_SEMI[curRoot] + iv) % 12;
+    curChordFreqs.push(CF[ni]);
+    const p = document.createElement('span');
+    p.className = 'cpill ' + ct.pCls[idx];
+    p.textContent = CHROM_NAMES[ni] + ' (' + ct.pLbl[idx] + ')';
+    row.appendChild(p);
+  });
+}
+updateChord();
+function playCurrentChord() { playChord(curChordFreqs); }
+
+// ── MODULE 5: CÍRCULO DE QUINTAS ─────────────────────────────
+const FIFTHS = ['Do','Sol','Re','La','Mi','Si','Fa♯/Sol♭','Re♭','La♭','Mi♭','Si♭','Fa'];
+const FIFTHS_SHARPS = [0,1,2,3,4,5,6,-5,-4,-3,-2,-1];
+const FIFTHS_SEMI = [0,7,2,9,4,11,6,1,8,3,10,5];
+const REL_MINOR = {'Do':'La','Sol':'Mi','Re':'Si','La':'Fa♯','Mi':'Do♯','Si':'Sol♯','Fa♯/Sol♭':'Re♯/Mi♭','Re♭':'Si♭','La♭':'Fa','Mi♭':'Do','Si♭':'Sol','Fa':'Re'};
+const FIFTHS_COL = ['#dbeafe','#d1fae5','#fef3c7','#fce7f3','#ccfbf1','#ede9fe','#ffedd5','#dbeafe','#d1fae5','#fef3c7','#fce7f3','#ccfbf1'];
+const FIFTHS_STR = ['#3b82f6','#059669','#d97706','#db2777','#0d9488','#7c3aed','#ea580c','#2563eb','#047857','#b45309','#be185d','#0f766e'];
+
+(function() {
+  const svg = document.getElementById('circSvg');
+  const cx = 180, cy = 180, r = 128, ri = 70;
+
+  const bgc = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  bgc.setAttribute('cx',cx); bgc.setAttribute('cy',cy); bgc.setAttribute('r',155);
+  bgc.setAttribute('fill','#f8f9ff'); bgc.setAttribute('stroke','#e5e7eb'); bgc.setAttribute('stroke-width','1');
+  svg.appendChild(bgc);
+
+  FIFTHS.forEach((key, i) => {
+    const angle = (i * 30 - 90) * Math.PI / 180;
+    const mx = cx + r * Math.cos(angle);
+    const my = cy + r * Math.sin(angle);
+    const mix = cx + ri * Math.cos(angle);
+    const miy = cy + ri * Math.sin(angle);
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.style.cursor = 'pointer';
+
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',mx); c.setAttribute('cy',my); c.setAttribute('r',21);
+    c.setAttribute('fill',FIFTHS_COL[i]); c.setAttribute('stroke',FIFTHS_STR[i]); c.setAttribute('stroke-width','2');
+    g.appendChild(c);
+
+    const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',mx); t.setAttribute('y',my);
+    t.setAttribute('text-anchor','middle'); t.setAttribute('dominant-baseline','central');
+    t.setAttribute('font-size', key.length > 3 ? '7' : '11');
+    t.setAttribute('font-weight','700');
+    t.setAttribute('fill',FIFTHS_STR[i]);
+    t.setAttribute('font-family','system-ui,sans-serif');
+    t.textContent = key;
+    g.appendChild(t);
+
+    g.onclick = () => {
+      const sh = FIFTHS_SHARPS[i];
+      const shText = sh > 0 ? sh + ' sostenido' + (sh > 1 ? 's' : '') : sh < 0 ? Math.abs(sh) + ' bemol' + (sh < -1 ? 'es' : '') : 'sin alteraciones';
+      document.getElementById('circInfo').textContent = `${key} Mayor — ${shText}. Relativo menor: ${REL_MINOR[key] || '?'} m`;
+      playNote(CF[FIFTHS_SEMI[i] % 12]);
+    };
+    svg.appendChild(g);
+
+    const gm = document.createElementNS('http://www.w3.org/2000/svg','g');
+    const cm = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    cm.setAttribute('cx',mix); cm.setAttribute('cy',miy); cm.setAttribute('r',13);
+    cm.setAttribute('fill','#fff'); cm.setAttribute('stroke','#d1d5db'); cm.setAttribute('stroke-width','1');
+    gm.appendChild(cm);
+    const tm = document.createElementNS('http://www.w3.org/2000/svg','text');
+    tm.setAttribute('x',mix); tm.setAttribute('y',miy);
+    tm.setAttribute('text-anchor','middle'); tm.setAttribute('dominant-baseline','central');
+    tm.setAttribute('font-size','7'); tm.setAttribute('fill','#6b7280');
+    tm.setAttribute('font-family','system-ui,sans-serif');
+    tm.textContent = (REL_MINOR[key] || '').split('/')[0];
+    gm.appendChild(tm);
+    svg.appendChild(gm);
+  });
+
+  ['Círculo','de 5ªs'].forEach((t, i) => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg','text');
+    el.setAttribute('x',cx); el.setAttribute('y', cy + i * 14 - 7);
+    el.setAttribute('text-anchor','middle'); el.setAttribute('dominant-baseline','central');
+    el.setAttribute('font-size','10'); el.setAttribute('fill','#9ca3af');
+    el.setAttribute('font-family','system-ui,sans-serif');
+    el.textContent = t;
+    svg.appendChild(el);
+  });
+})();
+
+// Tonality cards
+(function() {
+  const data = [
+    {key:'Do',  color:'#3b82f6',bg:'#dbeafe', sh:'0 alteraciones',     notes:'Do Re Mi Fa Sol La Si',    chords:[['Do M','tb'],['Re m','tg'],['Mi m','tg'],['Fa M','tb'],['Sol M','tb'],['La m','tg'],['Si dim','tr']]},
+    {key:'Sol', color:'#059669',bg:'#d1fae5', sh:'1 sostenido (Fa♯)',   notes:'Sol La Si Do Re Mi Fa♯',   chords:[['Sol M','tb'],['La m','tg'],['Si m','tg'],['Do M','tb'],['Re M','tb'],['Mi m','tg'],['Fa♯ dim','tr']]},
+    {key:'Re',  color:'#d97706',bg:'#fef3c7', sh:'2 sostenidos (Fa♯ Do♯)', notes:'Re Mi Fa♯ Sol La Si Do♯', chords:[['Re M','tb'],['Mi m','tg'],['Fa♯ m','tg'],['Sol M','tb'],['La M','tb'],['Si m','tg'],['Do♯ dim','tr']]},
+  ];
+  const cont = document.getElementById('tonalityCards');
+  data.forEach(d => {
+    const card = document.createElement('div');
+    card.className = 'ton-card';
+    card.innerHTML = `
+      <div class="ton-header">
+        <div class="ton-badge" style="background:${d.bg};border:2px solid ${d.color};color:${d.color}">${d.key}</div>
+        <div><div class="ton-name">${d.key} Mayor</div><div class="ton-alt">${d.sh}</div></div>
+      </div>
+      <div class="ton-notes">Notas: ${d.notes}</div>
+      <div class="ton-chords">${d.chords.map(c=>`<span class="tag ${c[1]}">${c[0]}</span>`).join('')}</div>
+    `;
+    cont.appendChild(card);
+  });
+})();
+
+// Completion exercise
+const COMP_KEYS = [
+  {key:'La',  sh:3,  prev:'Re',   hint:'Agrega Sol♯. Fa♯, Do♯, Sol♯',           chords:'La M · Si m · Do♯ m · Re M · Mi M · Fa♯ m · Sol♯ dim'},
+  {key:'Mi',  sh:4,  prev:'La',   hint:'Agrega Re♯. 4 sostenidos.',              chords:'Mi M · Fa♯ m · Sol♯ m · La M · Si M · Do♯ m · Re♯ dim'},
+  {key:'Si',  sh:5,  prev:'Mi',   hint:'Agrega La♯. 5 sostenidos.',              chords:'Si M · Do♯ m · Re♯ m · Mi M · Fa♯ M · Sol♯ m · La♯ dim'},
+  {key:'Fa♯', sh:6,  prev:'Si',   hint:'Agrega Mi♯ (=Fa). 6 sostenidos.',        chords:'Fa♯ M · Sol♯ m · La♯ m · Si M · Do♯ M · Re♯ m · Mi♯ dim'},
+  {key:'Re♭', sh:-5, prev:'Fa♯',  hint:'Enarmónico de Fa♯. Empezamos bemoles.',  chords:'Re♭ M · Mi♭ m · Fa m · Sol♭ M · La♭ M · Si♭ m · Do dim'},
+  {key:'La♭', sh:-4, prev:'Re♭',  hint:'4 bemoles: Si♭ Mi♭ La♭ Re♭.',           chords:'La♭ M · Si♭ m · Do m · Re♭ M · Mi♭ M · Fa m · Sol dim'},
+  {key:'Mi♭', sh:-3, prev:'La♭',  hint:'3 bemoles: Si♭ Mi♭ La♭.',               chords:'Mi♭ M · Fa m · Sol m · La♭ M · Si♭ M · Do m · Re dim'},
+  {key:'Si♭', sh:-2, prev:'Mi♭',  hint:'2 bemoles: Si♭ Mi♭.',                   chords:'Si♭ M · Do m · Re m · Mi♭ M · Fa M · Sol m · La dim'},
+  {key:'Fa',  sh:-1, prev:'Si♭',  hint:'1 bemol: Si♭.',                          chords:'Fa M · Sol m · La m · Si♭ M · Do M · Re m · Mi dim'},
+];
+let revealed = new Set();
+
+function buildComp() {
+  const div = document.getElementById('completionExercise');
+  div.innerHTML = '';
+  COMP_KEYS.forEach((k, i) => {
+    const r = revealed.has(i);
+    const numStr = k.sh > 0 ? k.sh + '♯' : Math.abs(k.sh) + '♭';
+    const row = document.createElement('div');
+    row.className = 'comp-row' + (r ? ' revealed' : '');
+    row.innerHTML = `
+      <div class="comp-circle${r?' r':''}">${r ? k.key : '?'}</div>
+      <div class="comp-info">
+        <div class="comp-main">Desde <strong>${k.prev}</strong> sube una quinta → <strong style="color:${r?'var(--primary)':'var(--text3)'}">${r ? k.key : '___'}</strong>${r?' ('+numStr+')':''}</div>
+        ${r ? `<div class="comp-chords">${k.chords}</div><div class="comp-hint">${k.hint}</div>` : ''}
+      </div>
+      ${!r ? `<button class="reveal-btn" onclick="revealKey(${i})">Ver ▸</button>` : '<span style="color:var(--success);font-weight:800">✓</span>'}
+    `;
+    div.appendChild(row);
+  });
+}
+function revealKey(i) { revealed.add(i); buildComp(); }
+buildComp();
+
+// ── MODULE 6: QUIZ ────────────────────────────────────────────
+const QUIZ = [
+  {q:'¿Cuántas notas tiene la escala cromática completa?', opts:['7','10','12','8'], ans:2, exp:'12 notas: 7 naturales + 5 alteradas (sostenidos/bemoles).'},
+  {q:'¿Cuántos semitonos tiene una tercera mayor?', opts:['2','3','4','5'], ans:2, exp:'La tercera mayor tiene 4 semitonos. Es el intervalo del acorde mayor (Do→Mi).'},
+  {q:'¿Qué notas forman el acorde de Do Mayor?', opts:['Do-Mi-Sol','Do-Re-Fa','Do-Fa-La','Do-Mi-La'], ans:0, exp:'Do Mayor = Do (raíz) + Mi (3ª mayor, 4 st) + Sol (5ª justa, 7 st).'},
+  {q:'¿Qué nota está 7 semitonos por encima de Do?', opts:['Fa','La','Sol','Re'], ans:2, exp:'7 semitonos desde Do: Do♯ Re Re♯ Mi Fa Fa♯ Sol. La respuesta es Sol (5ª justa).'},
+  {q:'¿Qué diferencia a un acorde mayor de uno menor?', opts:['La 5ª justa','La 3ª (mayor vs. menor)','El número de notas','El tempo'], ans:1, exp:'La diferencia está en la tercera: mayor usa 3ª mayor (4 st) y menor usa 3ª menor (3 st).'},
+  {q:'En Sol Mayor, ¿cuál es la nota alterada?', opts:['Do♯','Si♭','Fa♯','La♭'], ans:2, exp:'Sol Mayor tiene 1 sostenido: Fa♯. Sus notas son Sol La Si Do Re Mi Fa♯.'},
+  {q:'¿Qué tipo de acorde suena "melancólico"?', opts:['Mayor','Menor','Disminuido','Aumentado'], ans:1, exp:'El acorde menor (3ª menor + 5ª justa) tiene un sonido oscuro y melancólico.'},
+  {q:'¿Cuántos acordes "viven" dentro de una tonalidad mayor?', opts:['5','6','7','12'], ans:2, exp:'Cada tonalidad mayor tiene 7 acordes: 3 mayores, 3 menores y 1 disminuido.'},
+  {q:'¿Qué sigue después de Do en el círculo de quintas?', opts:['Fa','Re','Sol','La'], ans:2, exp:'Después de Do viene Sol (subiendo 7 semitonos). Sol Mayor tiene 1 sostenido: Fa♯.'},
+  {q:'¿Qué tecla blanca está justo antes del grupo de 2 teclas negras?', opts:['Re','Fa','Mi','Do'], ans:3, exp:'¡Do! Es tu punto de referencia: siempre está a la izquierda del grupo de 2 teclas negras.'},
+];
+
+let qIdx = 0, correct = 0, total = 0, answered = false;
+
+function loadQuestion() {
+  const q = QUIZ[qIdx % QUIZ.length];
+  document.getElementById('quizQuestion').textContent = q.q;
+  document.getElementById('quizFeedback').className = 'fb-box';
+  document.getElementById('nextBtn').style.display = 'none';
+  answered = false;
+  const opts = document.getElementById('quizOptions');
+  opts.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn';
+    b.textContent = o;
+    b.onclick = () => {
+      if (answered) return;
+      answered = true; total++;
+      const fb = document.getElementById('quizFeedback');
+      if (i === q.ans) {
+        correct++;
+        b.classList.add('correct');
+        fb.textContent = '¡Correcto! ' + q.exp;
+        fb.className = 'fb-box ok show';
+        playFreq(523.25, null, 0.25, 0.12);
+      } else {
+        b.classList.add('wrong');
+        opts.querySelectorAll('.opt-btn')[q.ans].classList.add('correct');
+        fb.textContent = 'No exactamente. ' + q.exp;
+        fb.className = 'fb-box bad show';
+        playFreq(180, null, 0.18, 0.1);
+      }
+      const pct = Math.round((correct / Math.max(total, 1)) * 100);
+      document.getElementById('quizScore').textContent = `Puntuación: ${correct} / ${total}`;
+      document.getElementById('quizPct').textContent = pct + '%';
+      document.getElementById('quizProgress').style.width = pct + '%';
+      document.getElementById('nextBtn').style.display = '';
+    };
+    opts.appendChild(b);
+  });
+}
+function nextQuestion() { qIdx++; loadQuestion(); }
+loadQuestion();
+
+// ── NAV ───────────────────────────────────────────────────────
+function showModule(id, btn) {
+  document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+  document.getElementById('mod-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+</script>
+</body>
+</html>
