@@ -1,0 +1,13 @@
+{
+  "outputDirectory": "public",
+  "routes": [
+    {
+      "src": "/guia",
+      "dest": "/"
+    },
+    {
+      "src": "/guia_teoria_musical_piano_cifrados",
+      "dest": "/"
+    }
+  ]
+}
